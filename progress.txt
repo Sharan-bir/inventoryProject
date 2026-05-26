@@ -1,0 +1,266 @@
+RETAIL ADMIN PROJECT - PROGRESS REPORT
+========================================
+
+BACKEND (Spring Boot 4.0.0 / Java 21 / Maven)
+===============================================
+
+[✓] Project Setup
+    - Spring Boot 4.0.0 with Java 21
+    - PostgreSQL database (event_experts_db)
+    - Maven build system
+    - Application profiles: dev, prod, test
+
+[✓] Authentication & Security
+    - JWT-based authentication (access + refresh tokens)
+    - BCrypt password encoding
+    - Spring Security filter chain
+    - Rate limiting on auth endpoints (bucket4j)
+    - CORS configuration
+    - Token validation & refresh flow
+    - Auth endpoints: signup, signin, logout, refresh-token, forgot/reset password, update-password
+
+[✓] User Management
+    - User entity with roles (USER, ORGANISER, ADMIN)
+    - Email verification support
+    - OAuth provider fields (LOCAL, GOOGLE, GITHUB)
+
+[✓] Product Management
+    - CRUD operations
+    - Category filtering
+    - Search & pagination
+    - Stock quantity tracking
+    - Ownership-based access control
+    - @Valid annotation with field validation (name, price, quantity, category)
+
+[✓] Category Management
+    - CRUD operations
+    - Unique name constraint
+    - Product association
+
+[✓] Customer Management
+    - Full CRUD with soft delete (is_active flag)
+    - Search by name/email
+    - Pagination & sorting
+    - Ownership-based access control
+    - Unique email & phone validation (create + update)
+    - @Valid annotation with email/phone format validation
+
+[✓] Order Management
+    - Order creation with line items & stock deduction
+    - Order status tracking (PLACED -> PROCESSING -> SHIPPED -> DELIVERED / CANCELLED)
+    - Order status history tracking
+    - Search by order ID / customer name
+    - Pagination & sorting
+    - Ownership-based access control
+    - Blocked status changes after DELIVERED/CANCELLED
+    - Past delivery date rejection
+    - @Valid annotation with date format validation
+
+[✓] Invoice System
+    - Invoice entity with auto-generated invoice number
+    - PDF generation using OpenPDF library
+    - Invoice includes: header, customer info, product table, totals, delivery details
+    - Auto-generation when order status changes to DELIVERED
+    - Manual generation option
+    - PDF download endpoint
+    - Invoice storage on filesystem (invoices/ directory)
+    - Invoice list with pagination, sorting, and search by customer name
+
+[✓] Delivery Date
+    - deliveryDate field added to Order entity
+    - Support in CreateOrderRequest and UpdateOrderRequest
+    - Past date validation
+
+[✓] Payment System
+    - PaymentStatus enum (PAID, UNPAID)
+    - paymentStatus + paymentDueDate on Order entity
+    - Auto-set due date (delivery + 7 days) on DELIVERED
+    - Editable via PATCH endpoint
+
+[✓] Dashboard Analytics
+    - Summary: total revenue, total orders, total customers
+    - Orders by date (last N days)
+    - Orders by status count
+    - Revenue by month (PostgreSQL-compatible TO_CHAR query)
+
+[✓] Backend Validation
+    - Jakarta validation annotations on all DTOs
+    - @Valid on all controller endpoints
+    - GlobalExceptionHandler returns field-level Map errors
+    - Delivery date past-date check
+    - Duplicate email/phone check on customer update
+    - Terminal status (DELIVERED/CANCELLED) blocks further changes
+
+[✓] API Documentation
+    - Swagger/OpenAPI integration (springdoc)
+
+[✓] Scheduled Tasks
+    - Daily cleanup of expired refresh tokens
+
+[✓] Exception Handling
+    - Global exception handler with proper HTTP status codes
+    - Field-level validation errors as Map<String, String>
+    - Resource not found, bad request, conflict handling
+    - Parsed by frontend axios interceptor
+
+
+FRONTEND (React 19 / Vite 8 / Plain CSS)
+===========================================
+
+[✓] Project Setup
+    - Vite 8 with React 19
+    - Axios for HTTP client
+    - React Router DOM v7
+    - Recharts for charts
+
+[✓] Authentication Pages
+    - Login page with email/password validation
+    - Register page with password confirmation
+    - JWT token stored in cookies (js-cookie)
+    - User data in localStorage
+    - Auto-redirect to dashboard after login
+    - Redirect to login if not authenticated
+
+[✓] Route Protection
+    - ProtectedRoute component
+    - Redirects unauthenticated users to login
+    - All dashboard routes are protected
+
+[✓] Dashboard Page
+    - Stats cards: Revenue, Orders, Customers
+    - Revenue line chart (Recharts) - month selector (6/12/24)
+    - Order Status pie chart (Recharts)
+    - Recent orders table
+    - Loading/error states with retry button
+    - Dynamic data from all 4 API endpoints
+
+[✓] Products Page
+    - Product list table with search & pagination
+    - Category filter dropdown (styled custom select)
+    - ProductForm with client-side validation (name, category, price>0, qty>=0 int)
+    - Backend field errors displayed inline
+    - Category form with name validation
+    - View details modal
+    - Delete with custom ConfirmModal
+
+[✓] Orders Page
+    - Order list table with search & pagination
+    - Color-coded status badges
+    - Payment badges (Paid/Unpaid/Overdue)
+    - Create Order modal:
+      * Customer selection dropdown
+      * Dynamic product rows (add/remove)
+      * Delivery address + checkbox for customer address
+      * Delivery date picker
+      * Client-side validation (customer, products, address, future date)
+      * Backend field errors inline
+    - Edit Order modal:
+      * Delivery address, date, payment status, due date, order status
+      * Past-date validation
+      * Backend field errors inline
+    - Timeline view:
+      * Order summary grid, items table with subtotals
+      * Status timeline with colored dots
+      * Invoice section (generate/download PDF)
+    - ConfirmModal for error display
+
+[✓] Customers Page
+    - Customer list table with search & pagination
+    - Create/Edit Customer modal with full validation:
+      * First name required, email format, phone format
+      * Inline error messages
+      * Backend field errors (duplicate email/phone) displayed inline
+    - Delete with ConfirmModal
+
+[✓] Invoices Page
+    - Lists all invoices with customer name
+    - Search by customer name
+    - Pagination controls
+    - Download PDF / Regenerate buttons
+
+[✓] Inventory Page
+    - Product list with quantity stepper (−/+ buttons)
+    - Inline quantity validation (non-negative integer)
+    - ConfirmModal before saving
+    - Summary cards (total/low stock/out of stock)
+    - Search + pagination
+
+[✓] Navigation
+    - Sidebar with icons, active link highlighting
+    - User email displayed in sidebar
+    - Red logout button with icon on right
+
+[✓] Form Validation System
+    - `formErrors.js` utility: `getApiErrors()` parses backend errors
+    - Axios interceptor normalizes backend errors via `err.parsedError`
+    - All forms validate before submit (Orders, Customers, Products)
+    - Backend field-level errors (`Map<String, String>`) displayed inline
+    - Backend general errors shown via ConfirmModal
+    - Clear errors on field edit
+
+[✓] Styling
+    - Plain CSS with consistent design system
+    - Clean, modern UI theme
+    - Responsive table layouts
+    - Modal overlay with smooth UX
+    - Status badges with colors
+    - Timeline visual design
+    - Hover effects and transitions
+    - Search bars on list pages
+    - Pagination controls
+    - Custom select dropdowns
+    - Inline field-error spans
+    - Loading/error dashboard states
+
+
+API ENDPOINTS SUMMARY
+======================
+
+Auth:
+  POST   /api/auth/signup           - Register
+  POST   /api/auth/signin           - Login
+  POST   /api/auth/logout           - Logout
+  POST   /api/auth/refresh-token    - Refresh JWT
+  PUT    /api/auth/update-password  - Change password
+  POST   /api/auth/forgot-password  - Request password reset
+  POST   /api/auth/reset-password   - Reset password
+
+Products:
+  GET    /api/products              - List (paginated, searchable, filterable)
+  POST   /api/products              - Create (validated)
+  GET    /api/products/{id}         - Get by ID
+  PATCH  /api/products/{id}         - Update (validated)
+  DELETE /api/products/{id}         - Delete
+
+Categories:
+  GET    /api/categories            - List all
+  POST   /api/categories            - Create
+  GET    /api/categories/{id}       - Get by ID
+  PATCH  /api/categories/{id}       - Update
+  DELETE /api/categories/{id}       - Delete
+
+Customers:
+  GET    /api/customers             - List (paginated, searchable)
+  POST   /api/customers             - Create (validated, unique email/phone)
+  GET    /api/customers/{id}        - Get by ID
+  PATCH  /api/customers/{id}        - Update (validated, unique email/phone)
+  DELETE /api/customers/{id}        - Soft delete
+
+Orders:
+  GET    /api/orders                - List (paginated, searchable)
+  POST   /api/orders                - Create (validated, stock deduction)
+  GET    /api/orders/{id}           - Get by ID
+  PATCH  /api/orders/{id}           - Update (validated, blocks terminal status)
+  GET    /api/orders/{id}/history   - Get status history
+
+Invoices:
+  GET    /api/invoices              - List all (paginated, searchable by customer)
+  POST   /api/orders/{id}/invoice   - Generate invoice
+  GET    /api/orders/{id}/invoice   - Get invoice info
+  GET    /api/orders/{id}/invoice/download - Download PDF
+
+Dashboard:
+  GET    /api/dashboard/summary     - Summary stats
+  GET    /api/dashboard/orders-by-date  - Orders by date
+  GET    /api/dashboard/orders-by-status - Orders by status
+  GET    /api/dashboard/revenue-by-month - Revenue by month

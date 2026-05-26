@@ -1,0 +1,6 @@
+/* Invoices page reuses most styles from orders.css */
+
+.invoice-num {
+  font-weight: 600;
+  color: #059669;
+}
